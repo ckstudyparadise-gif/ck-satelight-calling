@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CK</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+background:#05080d;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:15px;
+color:#fff;
+}
+
+.phone{
+width:100%;
+max-width:380px;
+background:linear-gradient(180deg,#0a1222,#08131d,#05070d);
+border-radius:30px;
+overflow:hidden;
+box-shadow:0 0 45px rgba(0,255,255,.25);
+border:1px solid rgba(255,255,255,.08);
+}
+
+.top{
+padding:14px 20px;
+display:flex;
+justify-content:space-between;
+font-size:13px;
+color:#c7d7e8;
+}
+
+.signal{
+display:flex;
+gap:4px;
+align-items:flex-end;
+height:18px;
+}
+
+.signal span{
+width:4px;
+background:#00ff95;
+border-radius:2px;
+animation:bar 1s infinite;
+}
+
+.signal span:nth-child(1){height:5px;}
+.signal span:nth-child(2){height:8px;animation-delay:.2s;}
+.signal span:nth-child(3){height:12px;animation-delay:.4s;}
+.signal span:nth-child(4){height:16px;animation-delay:.6s;}
+
+@keyframes bar{
+50%{
+opacity:.3;
+transform:scaleY(.55);
+}
+}
+
+.screen{
+padding:30px 25px 40px;
+text-align:center;
+}
+
+.avatar{
+width:125px;
+height:125px;
+border-radius:50%;
+margin:auto;
+background:linear-gradient(145deg,#00d9ff,#005eff);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:60px;
+font-weight:bold;
+box-shadow:0 0 40px rgba(0,255,255,.35);
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+50%{
+transform:scale(1.05);
+box-shadow:0 0 55px rgba(0,255,255,.7);
+}
+}
+
+.name{
+margin-top:25px;
+font-size:28px;
+font-weight:bold;
+}
+
+.number{
+margin-top:6px;
+font-size:18px;
+color:#87caff;
+}
+
+.server{
+margin-top:15px;
+font-size:14px;
+background:#0f2237;
+padding:10px;
+border-radius:12px;
+color:#6fffc2;
+border:1px solid rgba(0,255,180,.2);
+}
+
+.status{
+margin-top:22px;
+font-size:17px;
+font-weight:bold;
+color:#00ffb7;
+animation:blink 1.2s infinite;
+}
+
+@keyframes blink{
+50%{opacity:.4;}
+}
+
+.timer{
+margin-top:12px;
+font-size:34px;
+font-weight:bold;
+letter-spacing:2px;
+display:none;
+}
+
+.secure{
+margin-top:16px;
+display:none;
+background:#07351f;
+padding:10px;
+border-radius:12px;
+color:#8effbf;
+border:1px solid #00ff95;
+font-size:14px;
+}
+
+.buttons{
+margin-top:45px;
+display:flex;
+justify-content:center;
+gap:40px;
+}
+
+.btn{
+width:78px;
+height:78px;
+border-radius:50%;
+border:none;
+cursor:pointer;
+font-size:30px;
+transition:.3s;
+}
+
+.call{
+background:#12c25f;
+color:#fff;
+box-shadow:0 0 20px #12c25f;
+}
+
+.call:hover{
+transform:scale(1.08);
+}
+
+.end{
+background:#ff3d3d;
+color:#fff;
+display:none;
+box-shadow:0 0 20px #ff3d3d;
+}
+
+.footer{
+padding:18px;
+text-align:center;
+font-size:12px;
+color:#8195aa;
+border-top:1px solid rgba(255,255,255,.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<div class="top">
+<div></div>
+
+<div class="signal">
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+</div>
+
+<div></div>
+</div>
+
+<div class="screen">
+
+<div class="avatar">
+📡
+</div>
+
+<div class="name" id="callerName">
+Unknown
+</div>
+
+<div class="number" id="callerNumber">
+CK0013
+</div>
+
+<div class="server" id="server">
+Server : SAT-NODE-IND-0013
+</div>
+
+<div class="status" id="status">
+READY TO CONNECT
+</div>
+
+<div class="timer" id="timer">
+00:00
+</div>
+
+<div class="secure" id="secure">
+🔒 Secure Encrypted Channel Established
+</div>
+
+<div class="buttons">
+
+<button class="btn call" onclick="startCall()">
+📞
+</button>
+
+<button class="btn end" id="endBtn" onclick="endCall()">
+📵
+</button>
+
+</div>
+
+</div>
+
+<div class="footer">
+Satellite Calling
+</div>
+
+</div>
+
+<script>
+
+let sec=0;
+let interval;
+
+function startCall(){
+
+document.querySelector(".call").style.display="none";
+document.getElementById("endBtn").style.display="inline-block";
+
+document.getElementById("status").innerHTML="📡 CONNECTING...";
+document.getElementById("status").style.color="#ffd95e";
+
+setTimeout(function(){
+
+document.getElementById("status").innerHTML="CONNECTED";
+document.getElementById("status").style.color="#00ff8c";
+
+document.getElementById("timer").style.display="block";
+document.getElementById("secure").style.display="block";
+
+interval=setInterval(function(){
+
+sec++;
+
+let m=Math.floor(sec/60);
+let s=sec%60;
+
+document.getElementById("timer").innerHTML=
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+
+},1000);
+
+},3000);
+
+}
+
+function endCall(){
+
+clearInterval(interval);
+
+document.getElementById("status").innerHTML="CALL ENDED";
+document.getElementById("status").style.color="#ff5555";
+
+document.getElementById("secure").style.display="none";
+document.getElementById("timer").style.display="none";
+
+document.querySelector(".call").style.display="inline-block";
+document.getElementById("endBtn").style.display="none";
+
+sec=0;
+
+}
+
+</script>
+
+</body>
+</html>
